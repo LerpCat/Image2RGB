@@ -18,6 +18,15 @@
     <input type="number" id="out-h" value="360" min="1" max="4096" style="width:60px;">
     <small>(width × height, in pixels)</small>
   </p>
+  <p>
+    <b>Scan order:</b>
+    <select id="scan-order">
+      <option value="tl-br">Top left -> Bottom right (default)</option>
+      <option value="tr-bl">Top right -> Bottom left</option>
+      <option value="bl-tr">Bottom left -> Top right</option>
+      <option value="br-tl">Bottom right -> Top left</option>
+    </select>
+  </p>
   <p><b>Padding:</b> black pixels (letterbox)</p>
   <p><b>Format:</b> {w}x{h}y then one 9-digit RGB per line</p>
 </fieldset>
@@ -73,6 +82,7 @@ document.getElementById('reset-btn').addEventListener('click', reset);
 
 document.getElementById('out-w').addEventListener('change', () => { if (currentImg) render(currentImg); });
 document.getElementById('out-h').addEventListener('change', () => { if (currentImg) render(currentImg); });
+document.getElementById('scan-order').addEventListener('change', () => { if (currentImg) render(currentImg); });
 
 function getOutSize() {
   const w = Math.max(1, Math.min(4096, parseInt(document.getElementById('out-w').value) || 480));
@@ -106,7 +116,7 @@ function render(img) {
 
   previewCanvas.width = OUT_W;
   previewCanvas.height = OUT_H;
- 
+
   const dispScale = Math.min(240 / OUT_W, 180 / OUT_H, 1);
   previewCanvas.style.width = Math.round(OUT_W * dispScale) + 'px';
   previewCanvas.style.height = Math.round(OUT_H * dispScale) + 'px';
@@ -134,19 +144,28 @@ function pad3(n) { return n < 10 ? '00'+n : n < 100 ? '0'+n : ''+n; }
 function encode(ctx, OUT_W, OUT_H) {
   const data = ctx.getImageData(0, 0, OUT_W, OUT_H).data;
   const parts = [OUT_W + 'x' + OUT_H + 'y\n'];
-  const total = OUT_H;
+  const order = document.getElementById('scan-order').value;
 
-  function chunk(y0) {
-    const y1 = Math.min(y0 + 20, total);
-    for (let y = y0; y < y1; y++)
-      for (let x = 0; x < OUT_W; x++) {
+  const flipX = order === 'tr-bl' || order === 'br-tl';
+  const flipY = order === 'bl-tr' || order === 'br-tl';
+
+  const total = OUT_H;
+  let processed = 0;
+
+  function chunk(rowIdx) {
+    const rowEnd = Math.min(rowIdx + 20, total);
+    for (let ri = rowIdx; ri < rowEnd; ri++) {
+      const y = flipY ? (OUT_H - 1 - ri) : ri;
+      for (let ci = 0; ci < OUT_W; ci++) {
+        const x = flipX ? (OUT_W - 1 - ci) : ci;
         const i = (y * OUT_W + x) * 4;
         parts.push(pad3(data[i]) + pad3(data[i+1]) + pad3(data[i+2]) + '\n');
       }
-    const pct = Math.round(y1 / total * 100);
+    }
+    const pct = Math.round(rowEnd / total * 100);
     document.getElementById('progress-bar').value = pct;
-    document.getElementById('progress-label').textContent = pct + '%  (row ' + y1 + ' / ' + total + ')';
-    if (y1 < total) setTimeout(() => chunk(y1), 0);
+    document.getElementById('progress-label').textContent = pct + '%  (row ' + rowEnd + ' / ' + total + ')';
+    if (rowEnd < total) setTimeout(() => chunk(rowEnd), 0);
     else finalize(parts.join(''));
   }
   chunk(0);
