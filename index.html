@@ -7,7 +7,7 @@
 <body>
 
 <fieldset>
-  <legend>Image to RGB Converter</legend>
+  <legend>Image to RGB Converter <button onclick="document.getElementById('info-dialog').showModal()" style="font-size:11px; padding:1px 6px;">?</button></legend>
   <div id="dropzone" style="border:2px dashed #999; padding:20px; text-align:center; cursor:pointer; position:relative; margin-bottom:8px;">
     <input type="file" id="file-input" accept="image/*" style="position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;">
     Drop image here or click to browse (PNG, JPG, GIF, BMP, WEBP)
@@ -30,6 +30,16 @@
   <p><b>Padding:</b> black pixels (letterbox)</p>
   <p><b>Format:</b> {w}x{h}y then one 9-digit RGB per line</p>
 </fieldset>
+
+<dialog id="info-dialog" style="max-width:480px; font-size:13px; line-height:1.6;">
+  <b>Image to RGB Converter</b>
+  <p style="margin-top:8px;">This tool converts any image into a plain-text list of RGB pixel values. The output begins with a header line in the format (wxh), followed by one pixel per line as a 9-digit string (3 digits each for R, G, and B, zero-padded).</p>
+  <p style="margin-top:8px;">The image is scaled to fit within your selected output size while preserving aspect ratio. Any remaining space is letterboxed (These pixels will still fill the same amount of data as normal pixels).</p>
+  <p style="margin-top:8px;">You can choose which corner the pixel data starts from and which direction it scans using the Scan order option.</p>
+  <p style="margin-top:8px; color:darkred;"><b> Warning: large file sizes.</b> This format is completely uncompressed. Every pixel becomes 10 characters of text (9 digits + newline). A 480x360 image produces ~1.7 million characters (~1.6 MB). A 1920x1080 image produces ~20 million characters (~19 MB). Use small output sizes if file size is a concern.</p>
+  <p style="margin-top:8px;">The full output is only available via the .txt file. The in-page preview is truncated for performance.</p>
+  <form method="dialog" style="margin-top:12px;"><button>Close</button></form>
+</dialog>
 
 <fieldset id="info-window" style="display:none;">
   <legend>Image Info</legend>
@@ -57,7 +67,7 @@
   <div style="margin-bottom:6px;">
     <button id="download-btn">Save .txt</button>
     <button id="copy-btn">Copy</button>
-    <small> Preview truncated — save file for full output</small>
+    <small> Preview truncated. Save file for full output</small>
   </div>
   <textarea id="output-text" readonly spellcheck="false" style="width:100%; height:160px; font-family:monospace; font-size:11px;"></textarea>
 </fieldset>
@@ -126,8 +136,8 @@ function render(img) {
   ctx.fillRect(0, 0, OUT_W, OUT_H);
   ctx.drawImage(img, offX, offY, scaledW, scaledH);
 
-  document.getElementById('info-orig').textContent = srcW + ' × ' + srcH;
-  document.getElementById('info-out').textContent = OUT_W + ' × ' + OUT_H;
+  document.getElementById('info-orig').textContent = srcW + ' x ' + srcH;
+  document.getElementById('info-out').textContent = OUT_W + ' x ' + OUT_H;
   document.getElementById('info-px').textContent = (OUT_W * OUT_H).toLocaleString();
 
   show('info-window');
@@ -150,7 +160,6 @@ function encode(ctx, OUT_W, OUT_H) {
   const flipY = order === 'bl-tr' || order === 'br-tl';
 
   const total = OUT_H;
-  let processed = 0;
 
   function chunk(rowIdx) {
     const rowEnd = Math.min(rowIdx + 20, total);
