@@ -96,8 +96,14 @@ document.getElementById('scan-order').addEventListener('change', () => { if (cur
 document.getElementById('header-format').addEventListener('change', () => { if (currentImg) render(currentImg); });
 
 function getOutSize() {
-  const w = Math.max(1, Math.min(4096, parseInt(document.getElementById('out-w').value)));
-  const h = Math.max(1, Math.min(4096, parseInt(document.getElementById('out-h').value)));
+  const wInput = document.getElementById('out-w').value;
+  const hInput = document.getElementById('out-h').value;
+  let w = parseInt(wInput);
+  let h = parseInt(hInput);
+  if (!Number.isFinite(w) || w < 1) w = currentImg ? currentImg.naturalWidth : 480;
+  if (!Number.isFinite(h) || h < 1) h = currentImg ? currentImg.naturalHeight : 360;
+  w = Math.max(1, Math.min(4096, w));
+  h = Math.max(1, Math.min(4096, h));
   return { w, h };
 }
 
@@ -108,6 +114,8 @@ function reset() {
   ['info-window','progress-window','output-window'].forEach(hide);
   document.getElementById('output-text').value = '';
   rawOutput = ''; fileInput.value = ''; currentImg = null;
+  document.getElementById('out-w').value = '';
+  document.getElementById('out-h').value = '';
 }
 
 function processFile(file) {
@@ -160,12 +168,9 @@ function pad3(n) { return n < 10 ? '00'+n : n < 100 ? '0'+n : ''+n; }
 
 function encode(ctx, OUT_W, OUT_H) {
   const data = ctx.getImageData(0, 0, OUT_W, OUT_H).data;
-
-  let headerFormat = document.getElementById('header-format').value;
-  let header = headerFormat === 'new'
-    ? OUT_W + '\n' + OUT_H + '\n'
-    : OUT_W + 'x' + OUT_H + 'y\n';
-
+  const headerSelect = document.getElementById('header-format');
+  const headerFormat = headerSelect ? String(headerSelect.value).trim() : 'new';
+  const header = headerFormat === 'new' ? OUT_W + '\n' + OUT_H + '\n' : OUT_W + 'x' + OUT_H + 'y\n';
   const parts = [header];
 
   const order = document.getElementById('scan-order').value;
