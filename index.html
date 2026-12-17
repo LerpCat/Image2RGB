@@ -8,17 +8,17 @@
 
 <fieldset>
   <legend>Image to RGB Converter <button onclick="document.getElementById('info-dialog').showModal()" style="font-size:11px; padding:1px 6px;">?</button></legend>
-  <div id="dropzone" style="border:2px dashed #999; padding:20px; text-align:center; cursor:pointer; position:relative; margin-bottom:8px;">
+  <div id="dropzone" style="border:1px solid#000; padding:100px; text-align:center; cursor:pointer; position:relative; margin-bottom:8px;">
     <input type="file" id="file-input" accept="image/*" style="position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;">
-    Drop image here or click to browse
+    Drop in an image here or click me to browse files
   </div>
   <p>
-    <b>Output size:</b>
+    Output size:
     <input type="number" id="out-w" min="1" max="4096" style="width:60px;"> ×
     <input type="number" id="out-h" min="1" max="4096" style="width:60px;">
   </p>
   <p>
-    <b>Scan order:</b>
+    Scan order:
     <select id="scan-order">
       <option value="tl-br">Top left -> Bottom right</option>
       <option value="tr-bl">Top right -> Bottom left</option>
@@ -27,25 +27,23 @@
     </select>
   </p>
   <p>
-    <b>Header format:</b>
+    Header format:
     <select id="header-format">
-      <option value="new" selected>Two-line (default)</option>
-      <option value="old">Single-line (wxh)</option>
+      <option value="new" selected>2 line (default)</option>
+      <option value="old">1 line</option>
     </select>
-  </p>
-  <p><b>Padding:</b> black pixels</p>
 </fieldset>
 
-<dialog id="info-dialog" style="max-width:480px; font-size:13px; line-height:1.6;">
-  <b>Image to RGB Converter</b>
-  <p>This tool converts any image into a plain-text list of RGB pixel values.</p>
+<dialog id="info-dialog" style="max-width:480px; font-size:11px; line-height:1;">
+  Image to RGB Converter help page
+  <p>NOTE: ALL PROCESSING IS COMPLETED LOCALLY, EXPECT LAG OR CRASHES WITH LARGE IMAGES ON WEAK MACHINES. NO IMAGES ARE UPLOADED TO THE INTERNET FOR PROCESSING. This tool converts any image into a plain-text list of RGB pixel values. There are several options listed below, the output size determines the size of the output in pixels and will default to the width and height of the provided image. Scan order determines the position of the first and last pixel (essentially determining the orientation of the image0. Header format determines the format of the header from 2 options: 2 line (default), being a header across 2 lines, the first line being the width of the output, and the second being the height. 1 line is in the format w x h in the first line of the output.</p>
   <form method="dialog" style="margin-top:12px;"><button>Close</button></form>
 </dialog>
 
 <fieldset id="info-window" style="display:none;">
   <legend>Image Info</legend>
   <div style="display:flex; gap:16px; align-items:flex-start;">
-    <canvas id="preview-canvas" width="480" height="360" style="width:240px; height:180px; background:#000; border:1px solid #999; display:block; image-rendering:pixelated;"></canvas>
+    <canvas id="preview-canvas" width="480" height="360" style="width:240px; height:180px; background:#000; border:1px solid #000; display:block; image-rendering:pixelated;"></canvas>
     <div>
       <p><b>Source size:</b> <span id="info-orig">-</span></p>
       <p><b>Output size:</b> <span id="info-out">-</span></p>
